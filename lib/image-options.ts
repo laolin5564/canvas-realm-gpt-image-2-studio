@@ -15,14 +15,26 @@ export const sizeOptions = [
 ] as const;
 export type ImageSizeOption = (typeof sizeOptions)[number];
 
-export const imageQualityOptions = ["auto", "low", "medium", "high"] as const;
+export const standardQualityOptions = ["auto", "low", "medium", "high"] as const;
+export const imageQualityOptions = [...standardQualityOptions, "xhigh", "max"] as const;
 export type ImageQualityOption = (typeof imageQualityOptions)[number];
+
+// Only the 2.6 Images API supports both extended quality and explicit planning.
+export function workbenchImageDefaults({ imageProvider, imageModel }: { imageProvider: string; imageModel: string }) {
+  const supportsPlanning = imageProvider === "sub2api"
+    && /^gpt-image-2\.6-(sunburst|flare)(?:-\d{4}-\d{2}-\d{2})?$/.test(imageModel);
+  return supportsPlanning
+    ? { quality: "max", complexity: "high" } as const
+    : { quality: "high", complexity: null } as const;
+}
 
 export const imageQualityLabels: Record<ImageQualityOption, string> = {
   auto: "自动（上游默认）",
   low: "低（更快）",
   medium: "中",
-  high: "高清（默认）",
+  high: "高清",
+  xhigh: "超高清",
+  max: "最高画质",
 };
 
 export function normalizeImageQualityOption(value: string | null | undefined): ImageQualityOption {

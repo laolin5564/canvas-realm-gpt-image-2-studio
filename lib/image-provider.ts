@@ -9,7 +9,7 @@ import {
   updateOpenAIOAuthAccountStatus,
   updateOpenAIOAuthAccountTokens,
 } from "./db";
-import { apiQualityForOption, apiSizeForOption, ratioPromptTextForOption } from "./image-options";
+import { apiQualityForOption, apiSizeForOption, ratioPromptTextForOption, workbenchImageDefaults } from "./image-options";
 import { totalReferenceImageBytes } from "./image-upload";
 import { runAcrossChannels, runImageGenerationBatches, shouldSwitchChannelByDefault } from "./image-batch";
 import {
@@ -287,6 +287,17 @@ async function getFreshOpenAIAccessToken(
   }
 }
 
+function imageRenderOptions(task: GenerationTaskRow, settings: ImageRequestSettings) {
+  const quality = apiQualityForOption(task.quality);
+  const { complexity } = workbenchImageDefaults({ imageProvider: settings.provider, imageModel: settings.imageModel });
+  // A fallback channel may run an earlier model than the one selected at enqueue time.
+  const effectiveQuality = !complexity && (quality === "max" || quality === "xhigh") ? "high" : quality;
+  return {
+    ...(effectiveQuality ? { quality: effectiveQuality } : {}),
+    ...(task.source === "web" && complexity ? { complexity } : {}),
+  };
+}
+
 async function requestTextToImage(
   task: GenerationTaskRow,
   settings: ImageRequestSettings,
@@ -301,15 +312,12 @@ async function requestTextToImage(
     model: settings.imageModel,
     prompt: buildPrompt(task, 0),
     n: quantity,
+    ...imageRenderOptions(task, settings),
   };
 
   const apiSize = apiSizeForOption(task.size);
   if (apiSize) {
     body.size = apiSize;
-  }
-  const apiQuality = apiQualityForOption(task.quality);
-  if (apiQuality) {
-    body.quality = apiQuality;
   }
 
   return withUpstreamImageSlot(() =>
@@ -356,7 +364,7 @@ async function requestImageEdit(
         prompt: buildPrompt(task, references.count),
         n: quantity,
         size: apiSizeForOption(task.size),
-        quality: apiQualityForOption(task.quality),
+        ...imageRenderOptions(task, settings),
         inputFidelity: appConfig.imageEditInputFidelity,
       });
 
@@ -473,10 +481,7 @@ async function buildOpenAIOAuthResponsesBody(
   if (apiSize) {
     tool.size = apiSize;
   }
-  const apiQuality = apiQualityForOption(task.quality);
-  if (apiQuality) {
-    tool.quality = apiQuality;
-  }
+  Object.assign(tool, imageRenderOptions(task, settings));
 
   return {
     instructions: "",

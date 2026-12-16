@@ -44,6 +44,8 @@ const shortQualityLabels: Record<ImageQualityOption, string> = {
   low: "低质量",
   medium: "中质量",
   high: "高清",
+  xhigh: "超高清",
+  max: "最高画质",
 };
 
 export function taskQualityLabel(task: PublicTask): string {

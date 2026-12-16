@@ -7,11 +7,12 @@ import clsx from "clsx";
 import {
   imageQualityLabels,
   imageQualityOptions,
+  standardQualityOptions,
   imageSizeLabels,
   normalizeImageSizeOption,
   sizeOptions,
 } from "@/lib/image-options";
-import type { ImageQualityOption, ImageSizeOption } from "@/lib/image-options";
+import type { ImageQualityOption, ImageSizeOption, workbenchImageDefaults } from "@/lib/image-options";
 import { modeLabels } from "@/components/client-api";
 import type { PublicTemplate, TemplateVariableDefinition } from "@/lib/types";
 import { inferSourceImagePurpose } from "@/components/workbench/clipboard";
@@ -27,6 +28,7 @@ export const promptPlaceholderByMode: Record<WorkbenchMode, string> = {
 };
 
 export interface ComposerProps {
+  defaults: ReturnType<typeof workbenchImageDefaults>;
   mode: WorkbenchMode;
   prompt: string;
   negativePrompt: string;
@@ -330,19 +332,20 @@ export function Composer(props: ComposerProps) {
             <p className="field-hint">按所选比例构图出图，不裁切画面</p>
           </div>
           <div className="field">
-            <label htmlFor="quality">质量</label>
+            <label htmlFor="quality">画质</label>
             <select
               id="quality"
               className="select"
               value={props.quality}
               onChange={(event) => props.onQualityChange(event.target.value as ImageQualityOption)}
             >
-              {imageQualityOptions.map((item) => (
+              {(props.defaults.quality === "max" ? imageQualityOptions : standardQualityOptions).map((item) => (
                 <option key={item} value={item}>
-                  {imageQualityLabels[item]}
+                  {imageQualityLabels[item]}{item === props.defaults.quality ? "（默认）" : ""}
                 </option>
               ))}
             </select>
+            {props.defaults.complexity === "high" && <p className="field-hint">推理强度为高（最高档）</p>}
           </div>
           <div className="field">
             <span className="field-label">数量</span>

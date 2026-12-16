@@ -130,6 +130,7 @@ export interface ImageEditFormFields {
   n: number;
   size?: string | null;
   quality?: string | null;
+  complexity?: "high";
   inputFidelity?: string | null;
 }
 
@@ -149,7 +150,9 @@ export function buildImageEditForm(uploadImages: ReferenceImageUpload[], fields:
   if (fields.quality) {
     form.append("quality", fields.quality);
   }
-  if (fields.inputFidelity) {
+  if (fields.complexity) {
+    form.append("complexity", fields.complexity);
+  } else if (fields.inputFidelity) {
     form.append("input_fidelity", fields.inputFidelity);
   }
   return form;

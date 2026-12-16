@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { apiJson, copyTextToClipboard, isUnauthorizedError } from "@/components/client-api";
 import { imageSizeLabels, normalizeImageQualityOption, normalizeImageSizeOption } from "@/lib/image-options";
-import type { ImageQualityOption, ImageSizeOption } from "@/lib/image-options";
+import type { ImageQualityOption, ImageSizeOption, workbenchImageDefaults } from "@/lib/image-options";
 import { defaultNegativePromptFor } from "@/lib/prompt-defaults";
 import { maxReferenceImageCount } from "@/lib/validation";
 import { oversizedFilesMessage } from "@/components/workbench/attachments";
@@ -44,12 +44,12 @@ import {
   type WorkbenchMode,
 } from "@/components/workbench/types";
 
-export function WorkbenchClient() {
+export function WorkbenchClient({ defaults }: { defaults: ReturnType<typeof workbenchImageDefaults> }) {
   const [mode, setMode] = useState<WorkbenchMode>("text_to_image");
   const [prompt, setPrompt] = useState("");
   const [negativePrompt, setNegativePrompt] = useState(() => defaultNegativePromptFor(null));
   const [size, setSize] = useState<ImageSizeOption>("auto");
-  const [quality, setQuality] = useState<ImageQualityOption>("high");
+  const [quality, setQuality] = useState<ImageQualityOption>(defaults.quality);
   const [quantity, setQuantity] = useState<QuantityOption>(1);
   const [templateId, setTemplateId] = useState("");
   const [templateVariableValues, setTemplateVariableValues] = useState<TemplateVariableValues>({});
@@ -660,6 +660,7 @@ export function WorkbenchClient() {
 
       <section className="workbench-layout">
         <Composer
+          defaults={defaults}
           mode={mode}
           prompt={prompt}
           negativePrompt={negativePrompt}

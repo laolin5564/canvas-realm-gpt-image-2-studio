@@ -6,7 +6,7 @@ import { appConfig, PUBLIC_FILE_PREFIX } from "./config";
 import { composeConversationPrompt, normalizeConversationFixedPrompt } from "./conversation-prompt";
 import { normalizeImageConcurrency, resolveUpstreamImageMaxInflight } from "./concurrency";
 import { summarizeAttemptsByChannel, type AttemptSample } from "./attempt-stats";
-import { apiQualityForOption, normalizeImageSizeOption } from "./image-options";
+import { apiQualityForOption, normalizeImageSizeOption, workbenchImageDefaults } from "./image-options";
 import { apiKeyPrefix, hashApiKeySecret, maxActiveApiKeysPerUser } from "./api-keys";
 import { normalizeProxyUrl, redactProxyUrl } from "./proxy";
 import {
@@ -3064,6 +3064,10 @@ export function createGenerationTask(input: CreateTaskInput): GenerationTaskRow 
   const createdAt = nowIso();
   const costEstimate = input.quantity * appConfig.costPerImage;
   const source: TaskSource = input.source ?? "web";
+  // Freeze the workbench default when enqueuing. Explicit auto still means omit quality.
+  const quality = source === "web" && input.quality === undefined
+    ? workbenchImageDefaults(getRuntimeImageSettings()).quality
+    : input.quality;
   // 开放 API 的任务不落会话：conversation_id 保持 NULL，也不写会话消息，
   // 但出图照常进 generated_images，历史页仍然看得到。
   const skipConversation = input.skipConversation === true || source === "api";
@@ -3106,7 +3110,7 @@ export function createGenerationTask(input: CreateTaskInput): GenerationTaskRow 
         composedPrompt.promptSuffix,
         input.negativePrompt,
         input.size,
-        apiQualityForOption(input.quality),
+        apiQualityForOption(quality),
         input.quantity,
         input.requestedConcurrency ?? null,
         input.templateId,

@@ -5,7 +5,7 @@ import {
   normalizeDiscountCode,
   validateDiscountValue,
 } from "./discount";
-import { imageQualityOptions, sizeOptions, type ImageQualityOption, type ImageSizeOption } from "./image-options";
+import { imageQualityOptions, standardQualityOptions, sizeOptions, type ImageQualityOption, type ImageSizeOption } from "./image-options";
 import {
   discountCodeStatuses,
   discountCodeTypes,
@@ -57,7 +57,7 @@ export const createGenerationTaskSchema = z
     prompt: z.string().trim().min(1, "prompt 不能为空").max(8000, "prompt 过长"),
     negativePrompt: nullableString,
     size: z.enum(sizeOptions).default("auto"),
-    quality: z.enum(imageQualityOptions).default("high"),
+    quality: z.enum(imageQualityOptions).optional(),
     quantity: z.union([z.literal(1), z.literal(2), z.literal(4)]).default(1),
     requestedConcurrency: z.union([z.literal(1), z.null()]).optional(),
     templateId: nullableString,
@@ -211,7 +211,7 @@ export const continueConversationSchema = z.object({
   referenceImageId: nullableString,
   referenceImageIds: referenceImageIdsSchema,
   size: z.enum(sizeOptions).default("auto"),
-  quality: z.enum(imageQualityOptions).default("high"),
+  quality: z.enum(imageQualityOptions).optional(),
   quantity: z.union([z.literal(1), z.literal(2), z.literal(4)]).default(1),
   referenceStrength: z.coerce.number().min(0).max(1).default(0.65),
   styleStrength: z.coerce.number().min(0).max(1).default(0.7),
@@ -387,7 +387,7 @@ function enumWithFallback<T extends string>(values: readonly T[], fallback: T, m
 }
 
 const apiSizeOption = enumWithFallback<ImageSizeOption>(sizeOptions, "auto", "size 取值不在支持范围内");
-const apiQualityOption = enumWithFallback<ImageQualityOption>(imageQualityOptions, "high", "quality 只能是 auto/low/medium/high");
+const apiQualityOption = enumWithFallback<ImageQualityOption>(standardQualityOptions, "high", "quality 只能是 auto/low/medium/high");
 const apiResponseFormat = enumWithFallback<"url" | "b64_json">(["url", "b64_json"], "url", "response_format 只能是 url 或 b64_json");
 
 const apiWaitFlag = z

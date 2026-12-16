@@ -13,6 +13,7 @@ const nodeSuites = [
   "db-migration.node.ts",
   "discount-codes.node.ts",
   "data-management.node.ts",
+  "image-render-defaults.node.ts",
   "observability.node.ts",
   "permissions.node.ts",
   "queue-claim.node.ts",

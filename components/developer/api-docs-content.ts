@@ -1,4 +1,4 @@
-import { apiSizeForOption, imageQualityLabels, imageQualityOptions, imageSizeLabels, sizeOptions } from "@/lib/image-options";
+import { apiSizeForOption, imageQualityLabels, standardQualityOptions, imageSizeLabels, sizeOptions } from "@/lib/image-options";
 import type { ImageQualityOption, ImageSizeOption } from "@/lib/image-options";
 
 /**
@@ -378,9 +378,9 @@ export interface QualityRow {
   label: string;
 }
 
-export const qualityRows: QualityRow[] = imageQualityOptions.map((option) => ({
+export const qualityRows: QualityRow[] = standardQualityOptions.map((option) => ({
   option,
-  label: imageQualityLabels[option],
+  label: imageQualityLabels[option] + (option === "high" ? "（默认）" : ""),
 }));
 
 export const apiQuantityOptions = [1, 2, 4] as const;
