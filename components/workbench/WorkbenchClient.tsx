@@ -658,7 +658,7 @@ export function WorkbenchClient({ defaults }: { defaults: ReturnType<typeof work
         </div>
         <a
           className="button workbench-recharge"
-          href="https://shop.laolin.ai/shop/category/708b107d-deed-441a-8df1-313d8fb5bbf9"
+          href="https://shop.laolin.ai/shop/category/708b107d-deed-441a-8df1-313d8fb5bbf9?src=laolinyun"
           target="_blank"
           rel="noopener noreferrer"
         >
