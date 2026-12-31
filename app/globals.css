@@ -1764,6 +1764,14 @@ button.nav-link {
   color: var(--danger);
 }
 
+.workbench-recharge {
+  flex-shrink: 0;
+  min-height: 2.75rem;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  font-size: 0.9rem;
+}
+
 .workbench-layout {
   display: grid;
   grid-template-columns: minmax(19rem, 24rem) minmax(0, 1fr) minmax(19rem, 24rem);

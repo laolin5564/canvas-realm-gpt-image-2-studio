@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { ArrowUpRight, RefreshCw } from "lucide-react";
 import { apiJson, copyTextToClipboard, isUnauthorizedError } from "@/components/client-api";
 import { imageSizeLabels, normalizeImageQualityOption, normalizeImageSizeOption } from "@/lib/image-options";
 import type { ImageQualityOption, ImageSizeOption, workbenchImageDefaults } from "@/lib/image-options";
@@ -656,6 +656,16 @@ export function WorkbenchClient({ defaults }: { defaults: ReturnType<typeof work
           <h1>生成工作台</h1>
           <p>文生图、图生图和任务队列在一个工作流里完成，生成结果会自动进入历史记录。</p>
         </div>
+        <a
+          className="button workbench-recharge"
+          href="https://shop.laolin.ai/shop/category/708b107d-deed-441a-8df1-313d8fb5bbf9"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ChatGPT 充值
+          <ArrowUpRight size={16} aria-hidden="true" />
+          <span className="sr-only">（在新标签页打开会员套餐）</span>
+        </a>
       </section>
 
       <section className="workbench-layout">
